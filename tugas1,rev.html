@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CashBack - Penghitung Kembalian</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 850px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Bagian header */
+        .header {
+            padding: 30px 35px;
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+        }
+
+        .header small {
+            color: #ddd6fe;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .header h1 {
+            margin: 8px 0 5px;
+            font-size: 34px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #e0e7ff;
+        }
+
+        /* Isi utama */
+        .content {
+            padding: 30px 35px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .input-box {
+            background: #0f172a;
+            padding: 18px;
+            border-radius: 15px;
+            border: 1px solid #334155;
+        }
+
+        .input-box label {
+            display: block;
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .input-box input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .input-box input::placeholder {
+            color: #475569;
+        }
+
+        button {
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            background: #22c55e;
+            color: #052e16;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #4ade80;
+            transform: translateY(-2px);
+        }
+
+        /* Kartu hasil */
+        .result-card {
+            min-height: 280px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #111827, #172554);
+            border: 1px solid #3b82f6;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .result-icon {
+            font-size: 45px;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            color: #94a3b8;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #hasil {
+            margin-top: 10px;
+            font-size: 25px;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+
+        .sukses {
+            color: #4ade80 !important;
+        }
+
+        .error {
+            color: #fb7185 !important;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 15px;
+            background: #0f172a;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        /* Tampilan HP */
+        @media (max-width: 650px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 27px;
+            }
+
+            .header {
+                padding: 25px;
+            }
+
+            .content {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wrapper">
+
+        <div class="header">
+            <small>Simple Cashier Tool</small>
+            <h1>💳 CashBack</h1>
+            <p>Hitung uang kembalian dengan cepat dan mudah.</p>
+        </div>
+
+        <div class="content">
+
+            <div class="input-area">
+
+                <div class="input-box">
+                    <label for="harga">TOTAL BELANJA</label>
+                    <input
+                        type="text"
+                        id="harga"
+                        placeholder="Rp 0"
+                    >
+                </div>
+
+                <div class="input-box">
+                    <label for="bayar">UANG DIBAYARKAN</label>
+                    <input
+                        type="text"
+                        id="bayar"
+                        placeholder="Rp 0"
+                    >
+                </div>
+
+                <button id="hitungBtn">
+                    HITUNG KEMBALIAN →
+                </button>
+
+            </div>
+
+            <div class="result-card">
+
+                <div class="result-icon">💰</div>
+
+                <div class="result-title">
+                    Hasil Perhitungan
+                </div>
+
+                <div id="hasil">
+                    Belum dihitung
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="footer">
+            CashBack Calculator • Dibuat dengan HTML, CSS & JavaScript
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // Variabel untuk menyimpan data input
+        let hargaBarang = 0;
+        let uangDibayar = 0;
+
+        // Fungsi untuk mengubah angka menjadi format Rupiah
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                maximumFractionDigits: 0
+            }).format(angka);
+        }
+
+        // Fungsi untuk menghitung kembalian
+        function hitungKembalian() {
+
+            // Mengambil input sekaligus melakukan konversi
+            hargaBarang = Number(
+                document.getElementById("harga").value.trim()
+            );
+
+            uangDibayar = Number(
+                document.getElementById("bayar").value.trim()
+            );
+
+            // Mengambil elemen hasil dari HTML
+            const hasil = document.getElementById("hasil");
+
+            // Validasi input
+            if (
+                isNaN(hargaBarang) ||
+                isNaN(uangDibayar) ||
+                hargaBarang <= 0 ||
+                uangDibayar < 0
+            ) {
+
+                hasil.innerText = "Input tidak valid!";
+                hasil.className = "error";
+
+            } else if (uangDibayar < hargaBarang) {
+
+                const kekurangan = hargaBarang - uangDibayar;
+
+                hasil.innerText =
+                    "Kurang " + formatRupiah(kekurangan);
+
+                hasil.className = "error";
+
+            } else {
+
+                const kembalian = uangDibayar - hargaBarang;
+
+                hasil.innerText =
+                    formatRupiah(kembalian);
+
+                hasil.className = "sukses";
+            }
+        }
+
+        // Event handler tombol
+        document
+            .getElementById("hitungBtn")
+            .addEventListener("click", hitungKembalian);
+
+    </script>
+
+</body>
+</html>
